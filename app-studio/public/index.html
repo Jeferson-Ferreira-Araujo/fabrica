@@ -151,6 +151,12 @@
     .catalog { display: grid; gap: 16px; }
     .catalog article .pad { display: flex; flex-wrap: wrap; gap: 10px; justify-content: space-between; }
     #history { margin-top: 21px; }
+    .screenshots { display: grid; gap: 14px; margin: 21px 0 0; }
+    .screenshots h3 { margin: 0; }
+    .screenshots figure { margin: 0; }
+    .screenshots img { display: block; width: 100%; border-radius: 12px; }
+    .screenshots figcaption { margin-top: 6px; color: #706c83; }
+    .screenshots p { margin: 0; }
     #history h3 { margin: 0; border-bottom: 1px solid #efedf6; }
     .artifacts { display: flex; gap: 12px; }
     @media (min-width: 720px) {
@@ -162,6 +168,7 @@
     <header><b>App Studio</b><a id="back" href="/studio" hidden>Todos os projetos</a><a id="account" href="/conta.html">Minha conta ↗</a></header>
     <h1 id="title">Meus projetos</h1>
     <div id="projects" class="catalog"></div>
+    <section id="web-details" hidden></section>
     <section id="details" hidden>
       <div class="hero"><h2 id="project-name"></h2><span id="description"></span></div>
       <div class="pad">
@@ -266,6 +273,35 @@
       }
       await refresh().catch(showError);
     };
+    function showWebProject(project) {
+      const details = byId("web-details");
+      const hero = make("div", null, "hero");
+      hero.append(make("h2", project.name), make("span", project.description));
+      const body = make("div", null, "pad");
+      if (project.preview) {
+        const visit = link("Abrir site ↗", project.preview);
+        visit.className = "action";
+        body.append(visit);
+      }
+      const gallery = make("div", null, "screenshots");
+      gallery.append(make("h3", "Capturas de tela"));
+      for (const screenshot of project.screenshots ?? []) {
+        const figure = make("figure");
+        const image = make("img");
+        image.src = screenshot.url;
+        image.alt = screenshot.description;
+        image.loading = "lazy";
+        figure.append(image, make("figcaption", screenshot.description));
+        gallery.append(figure);
+      }
+      if (!project.screenshots?.length) {
+        gallery.append(make("p", "Nenhuma captura de tela adicionada."));
+      }
+      body.append(gallery);
+      details.append(hero, body);
+      details.hidden = false;
+    }
+
     async function start() {
       const catalog = await get("/studio/projects");
       const { projects } = catalog;
@@ -279,8 +315,9 @@
         byId("status").textContent = "Projeto não encontrado.";
         return;
       }
-      endpoint = "/studio/projects/" + encodeURIComponent(project.id);
       byId("title").textContent = "Projeto";
+      if (project.kind === "web") return showWebProject(project);
+      endpoint = "/studio/projects/" + encodeURIComponent(project.id);
       byId("project-name").textContent = project.name;
       byId("description").textContent = project.description;
       byId("package").textContent = project.packageId || projectLabels[project.kind];

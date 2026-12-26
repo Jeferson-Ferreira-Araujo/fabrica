@@ -130,6 +130,7 @@ export function routes(app) {
     projects: projects.map((project) => ({
       id: project.id, name: project.name, description: project.description, packageId: project.packageId,
       kind: project.kind,
+      screenshots: project.screenshots,
       canBuild: buildsEnabled && Boolean(project.buildScript && project.releases),
       preview: project.previewUrl ?? (project.site && existsSync(resolve(project.site, "index.html"))
         ? `/studio/preview/${project.id}/` : null),

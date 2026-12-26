@@ -36,5 +36,7 @@ export const projects = [
     description: "Monitor de padrões de candles e histórico de operações na Polarium",
     kind: "web",
     previewUrl: "https://ob.jefersonaraujo.com.br",
+    // Add entries with an HTTPS image URL and a description of the screen.
+    screenshots: [],
   },
 ];
