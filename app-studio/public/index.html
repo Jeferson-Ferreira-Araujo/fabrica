@@ -31,6 +31,10 @@
     .line {
       justify-content: space-between;
     }
+    .header-actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 8px 12px; }
+    .header-actions button {
+      width: auto; margin: 0; padding: 7px 10px; border-radius: 9px; font-size: 13px;
+    }
     header {
       font-size: 21px;
       letter-spacing: -0.8px;
@@ -173,7 +177,15 @@
     }
   </style>
   <main>
-    <header><b>App Studio</b><a id="back" href="/studio" hidden>Todos os projetos</a><a id="account" href="/conta.html">Minha conta ↗</a></header>
+    <header>
+      <b>App Studio</b>
+      <nav class="header-actions" aria-label="Opções do painel">
+        <a id="back" href="/studio" hidden>Todos os projetos</a>
+        <a id="account" href="/conta.html">Minha conta ↗</a>
+        <button type="button" id="update" class="alt">Atualizar</button>
+        <button type="button" id="exit" class="alt">Sair</button>
+      </nav>
+    </header>
     <h1 id="title">Meus projetos</h1>
     <div id="projects" class="catalog"></div>
     <section id="web-details" hidden></section>
@@ -242,7 +254,7 @@
     }
 
     async function get(url) {
-      const response = await fetch(url);
+      const response = await fetch(url, { cache: "no-store" });
       if (!response.ok) throw Error();
       return response.json();
     }
@@ -383,6 +395,20 @@
       byId("history").hidden = false;
       await refresh();
     }
+    byId("update").onclick = () => location.reload();
+    byId("exit").onclick = async () => {
+      const exit = byId("exit");
+      exit.disabled = true;
+      try {
+        await fetch("/studio/logout", {
+          method: "POST",
+          headers: { "X-Studio": "1" },
+          cache: "no-store",
+        });
+      } finally {
+        location.replace("/studio/saida");
+      }
+    };
     start().catch(showError);
   </script>
 </html>

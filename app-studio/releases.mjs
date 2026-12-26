@@ -123,8 +123,25 @@ const assetTypes = {
 };
 
 export function routes(app) {
-  const studioPage = (_, res) => res.type("text/html").send(readFileSync(resolve(studio, "public/index.html"), "utf8"));
+  const studioPage = (_, res) => res.header("Cache-Control", "no-store").type("text/html").send(readFileSync(resolve(studio, "public/index.html"), "utf8"));
   app.get("/studio", studioPage);
+  app.post("/studio/logout", (req, res) => {
+    if (req.headers["x-studio"] !== "1" || req.headers["sec-fetch-site"] !== "same-origin")
+      return res.code(403).send();
+    return res.header("Cache-Control", "no-store")
+      .header("WWW-Authenticate", 'Basic realm="traefik"')
+      .code(401).send();
+  });
+  app.get("/studio/saida", (_, res) => res.header("Cache-Control", "no-store").type("text/html").send(
+    `<!doctype html><html lang="pt-BR"><meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>Sair da Fábrica</title>
+    <main style="max-width:32rem;margin:12vh auto;padding:1.5rem;font:1rem system-ui">
+      <h1>Você saiu do painel</h1>
+      <p>Se o navegador mantiver o acesso salvo, feche a janela privada ou encerre o navegador.</p>
+      <a href="/studio">Voltar à Fábrica</a>
+    </main></html>`,
+  ));
   app.get("/studio/projects", (_, res) => res.header("Cache-Control", "no-store").send({
     buildsEnabled,
     projects: projects.map((project) => ({
