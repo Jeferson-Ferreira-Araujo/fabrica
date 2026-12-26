@@ -30,4 +30,11 @@ export const projects = [
     nativeBuild: true,
     routerPreview: true,
   },
+  {
+    id: "candles12",
+    name: "12 Candles",
+    description: "Monitor de padrões de candles e histórico de operações na Polarium",
+    kind: "web",
+    previewUrl: "https://ob.jefersonaraujo.com.br",
+  },
 ];
