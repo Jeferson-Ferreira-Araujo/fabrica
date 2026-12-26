@@ -335,7 +335,7 @@
         return card;
       }));
     }
-    const projectLabels = { mobile: "Android", web: "Web", game: "Jogo", repository: "Repositório" };
+    const projectLabels = { mobile: "Android", web: "Web", game: "Jogo" };
     async function refresh() {
       clearTimeout(timer);
       const { versions, building } = await get(endpoint + "/versions");
@@ -419,7 +419,7 @@
       }
       addStack(body, project);
       addResources(body, project);
-      if (project.kind === "web" || project.screenshots?.length) body.append(makeScreenshotGallery(project));
+      body.append(makeScreenshotGallery(project));
       details.append(hero, body);
       details.hidden = false;
     }
@@ -439,7 +439,7 @@
       }
       byId("introduction").hidden = true;
       byId("title").textContent = "Projeto";
-      if (project.kind === "web" || project.kind === "repository") return showWebProject(project);
+      if (project.kind === "web") return showWebProject(project);
       endpoint = "/studio/projects/" + encodeURIComponent(project.id);
       byId("project-name").textContent = project.name;
       byId("description").textContent = project.description;
