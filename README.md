@@ -20,7 +20,7 @@ O Codex empacota a versão em um arquivo `studio.tar.gz`. O GitHub Actions valid
    ```
 
 3. A partir do repositório clonado no VPS, executar `bash vps/install-user.sh` como usuário do Studio. Confirmar o retorno 200 em `http://127.0.0.1:3030/studio/projects` e consultar `journalctl --user -u app-studio-update.service` se necessário.
-4. Adicionar no DNS uma entrada **A** de `studio.jefersonaraujo.com.br` para `143.95.184.62`. No VPS secundário, adicionar ao proxy existente um virtual host HTTPS exclusivo para esse subdomínio, com autenticação antes de expor o painel e encaminhamento para `127.0.0.1:3030`. Usar credenciais próprias do painel, distintas do token GitHub. Os virtual hosts já existentes continuam servindo seus domínios.
+4. Adicionar no DNS uma entrada **A** de `xn--fbrica-pta.jefersonaraujo.com.br` para `143.95.184.62`. No VPS secundário, adicionar ao proxy existente um virtual host HTTPS exclusivo para esse subdomínio (exibido como fábrica.jefersonaraujo.com.br), com autenticação antes de expor o painel e encaminhamento para `127.0.0.1:3030`. Usar credenciais próprias do painel, distintas do token GitHub. Os virtual hosts já existentes continuam servindo seus domínios.
 5. Abrir o subdomínio pelo celular, autenticar, conferir os projetos e abrir as prévias. O VPS hospeda o catálogo, as prévias web e os APKs/AABs incluídos no pacote. Os builds Android continuam no Studio de desenvolvimento do Codex.
 
 Para interromper atualizações, executar `systemctl --user disable --now app-studio-update.timer`. Para retornar a uma versão anterior, parar o timer, apontar `~/.local/share/app-studio/current` para a pasta da versão antiga em `releases/` e reiniciar `app-studio.service`. O token permanece somente no VPS.
