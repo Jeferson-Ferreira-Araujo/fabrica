@@ -3,7 +3,7 @@ on:
   workflow_dispatch:
     inputs:
       candidate:
-        description: Tag da prévia privada (candidate-AAAAmmddHHMMSS)
+        description: Tag ou branch temporária da prévia (candidate-AAAAmmddHHMMSS)
         required: true
       version:
         description: Tag estável (studio-AAAAmmddHHMMSS)
@@ -37,7 +37,15 @@ jobs:
           set -euo pipefail
           [[ "$CANDIDATE" =~ ^candidate-[0-9]{14}$ && "$VERSION" =~ ^studio-[0-9]{14}$ ]]
           [[ "$(gh api "repos/$INITIALIZED_REPOSITORY" --jq .private)" == true || "$ALLOW_PUBLIC" == true ]]
-          gh release download "$CANDIDATE" --pattern studio.tar.gz --dir "$RUNNER_TEMP"
+          if gh release view "$CANDIDATE" >/dev/null 2>&1; then
+            gh release download "$CANDIDATE" --pattern studio.tar.gz --dir "$RUNNER_TEMP"
+          else
+            git fetch --depth=1 origin "refs/heads/$CANDIDATE"
+            mkdir "$RUNNER_TEMP/studio-parts"
+            git archive FETCH_HEAD incoming | tar -xf - --strip-components=1 -C "$RUNNER_TEMP/studio-parts"
+            cat "$RUNNER_TEMP/studio-parts"/part-* > "$RUNNER_TEMP/studio.tar.gz"
+            (cd "$RUNNER_TEMP" && sha256sum --strict -c studio-parts/studio.tar.gz.sha256)
+          fi
           mkdir "$RUNNER_TEMP/studio-validation"
           tar -xzf "$RUNNER_TEMP/studio.tar.gz" -C "$RUNNER_TEMP/studio-validation"
           (
