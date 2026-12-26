@@ -1,0 +1,14 @@
+[Unit]
+Description=App Studio hospedado
+
+[Service]
+WorkingDirectory=%h/.local/share/app-studio/current
+Environment=STUDIO_BUILD_ENABLED=0
+Environment=STUDIO_BIND=127.0.0.1
+Environment=PORT=3030
+ExecStart=/usr/bin/env node app-studio/preview.mjs
+Restart=on-failure
+NoNewPrivileges=true
+
+[Install]
+WantedBy=default.target

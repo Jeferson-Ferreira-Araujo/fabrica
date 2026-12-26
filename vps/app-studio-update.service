@@ -1,0 +1,8 @@
+[Unit]
+Description=Buscar versão aprovada do App Studio via HTTPS
+
+[Service]
+Type=oneshot
+EnvironmentFile=%h/.config/app-studio/github.env
+ExecStart=%h/.local/bin/update-app-studio
+NoNewPrivileges=true

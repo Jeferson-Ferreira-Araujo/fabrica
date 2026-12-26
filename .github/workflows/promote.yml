@@ -1,0 +1,54 @@
+name: Publicar versão do Studio
+on:
+  workflow_dispatch:
+    inputs:
+      candidate:
+        description: Tag da prévia privada (candidate-AAAAmmddHHMMSS)
+        required: true
+      version:
+        description: Tag estável (studio-AAAAmmddHHMMSS)
+        required: true
+      allow_public:
+        description: Confirmo que este pacote pode ser distribuído publicamente
+        type: boolean
+        default: false
+permissions:
+  contents: write
+concurrency:
+  group: studio-production
+  cancel-in-progress: false
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Verificar e promover o pacote
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          CANDIDATE: ${{ inputs.candidate }}
+          VERSION: ${{ inputs.version }}
+          ALLOW_PUBLIC: ${{ inputs.allow_public }}
+          INITIALIZED_REPOSITORY: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          [[ "$CANDIDATE" =~ ^candidate-[0-9]{14}$ && "$VERSION" =~ ^studio-[0-9]{14}$ ]]
+          [[ "$(gh api "repos/$INITIALIZED_REPOSITORY" --jq .private)" == true || "$ALLOW_PUBLIC" == true ]]
+          gh release download "$CANDIDATE" --pattern studio.tar.gz --dir "$RUNNER_TEMP"
+          mkdir "$RUNNER_TEMP/studio-validation"
+          tar -xzf "$RUNNER_TEMP/studio.tar.gz" -C "$RUNNER_TEMP/studio-validation"
+          (
+            cd "$RUNNER_TEMP/studio-validation"
+            npm ci --omit=dev --prefix app-api-template
+            STUDIO_BUILD_ENABLED=0 STUDIO_BIND=127.0.0.1 PORT=3900 node app-studio/preview.mjs &
+            pid=$!
+            trap 'kill "$pid" 2>/dev/null || true' EXIT
+            curl -fsS --retry 8 --retry-connrefused http://127.0.0.1:3900/studio/projects |
+              node -e 'const fs=require("node:fs");const data=JSON.parse(fs.readFileSync(0));if(data.buildsEnabled || !data.projects.some(p=>p.id==="papuz" && p.preview))process.exit(1)'
+          )
+          cd "$RUNNER_TEMP"
+          sha256sum studio.tar.gz > studio.tar.gz.sha256
+          gh release create "$VERSION" studio.tar.gz studio.tar.gz.sha256 --repo "$INITIALIZED_REPOSITORY" --target "$GITHUB_SHA" --latest --title "$VERSION" --notes "Pacote do App Studio aprovado para hospedagem."
