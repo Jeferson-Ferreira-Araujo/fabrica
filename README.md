@@ -19,6 +19,25 @@ Cadastre em `app-studio/projects.mjs` com um `id` único, nome, descrição e `k
 
 Web e jogos usam o deploy do próprio repositório e são acessados pelo link do catálogo. Cada build Android tem trava por projeto e diretório de saída próprio. Mantenha caches graváveis e credenciais separados ao configurar novos builds. Publicar o painel reaproveita os artefatos já disponíveis, sem compilar os aplicativos.
 
+### Repositórios privados
+
+Para listar repositórios privados no painel autenticado da VPS, crie
+`~/.config/app-studio/private-projects.json` como o usuário do serviço, com permissão
+`0600`. O arquivo é lido na inicialização e fica fora das releases públicas.
+
+```json
+[
+  {
+    "id": "github-exemplo",
+    "name": "Exemplo",
+    "description": "Descrição opcional",
+    "resources": { "github": "https://github.com/CONTA/REPOSITORIO" }
+  }
+]
+```
+
+Após editar, reinicie o serviço com `systemctl --user restart app-studio.service`.
+
 ## Publicar o catálogo
 
 Na aba **Actions**, execute **Publicar versão do Studio** a partir de `main`. Informe uma tag estável única no formato `studio-AAAAMMDDHHMMSS` e confirme a distribuição se o repositório for público. Deixe `candidate` vazio para reaproveitar os artefatos da versão estável mais recente. Para trocar os artefatos, use uma tag de pré-release ou branch candidata `candidate-AAAAMMDDHHMMSS` com o novo pacote.
