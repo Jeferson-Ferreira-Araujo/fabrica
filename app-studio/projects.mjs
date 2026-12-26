@@ -6,6 +6,10 @@ const localPath = (relative) => fileURLToPath(new URL(relative, import.meta.url)
 export const projects = [
   {
     id: "papuz",
+    resources: {
+      supabase: "https://supabase.com/dashboard/project/gnykvivuuciiurzexwcm",
+      readme: "https://github.com/Jeferson-Ferreira-Araujo/fabrica/blob/main/docs/projects/papuz/README.md",
+    },
     stack: ["reactnative", "expo", "typescript", "supabase"],
     screenshots: [{
       url: "https://raw.githubusercontent.com/Jeferson-Ferreira-Araujo/fabrica/main/screenshots/papuz.png",
@@ -24,6 +28,11 @@ export const projects = [
   },
   {
     id: "desafios",
+    resources: {
+      github: "https://github.com/Jeferson-Ferreira-Araujo/desafios",
+      supabase: "https://supabase.com/dashboard/project/geqlacmgogdptuctjimu",
+      readme: "https://github.com/Jeferson-Ferreira-Araujo/fabrica/blob/main/docs/projects/desafios/README.md",
+    },
     stack: ["reactnative", "expo", "typescript", "supabase"],
     screenshots: [{
       url: "https://raw.githubusercontent.com/Jeferson-Ferreira-Araujo/fabrica/main/screenshots/desafios.png",
@@ -42,6 +51,11 @@ export const projects = [
   },
   {
     id: "candles12",
+    resources: {
+      github: "https://github.com/Jeferson-Ferreira-Araujo/Candles",
+      supabase: "https://supabase.com/dashboard/project/behuibhamdxfwswawbuu",
+      readme: "https://github.com/Jeferson-Ferreira-Araujo/fabrica/blob/main/docs/projects/candles12/README.md",
+    },
     stack: ["react", "tailwindcss"],
     name: "12 Candles",
     description: "Monitor de padrões de candles e histórico de operações na Polarium",

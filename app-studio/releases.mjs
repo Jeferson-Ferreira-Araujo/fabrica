@@ -148,6 +148,7 @@ export function routes(app) {
       id: project.id, name: project.name, description: project.description, packageId: project.packageId,
       kind: project.kind,
       stack: project.stack,
+      resources: project.resources,
       screenshots: project.screenshots,
       canBuild: buildsEnabled && Boolean(project.buildScript && project.releases),
       preview: project.previewUrl ?? (project.site && existsSync(resolve(project.site, "index.html"))

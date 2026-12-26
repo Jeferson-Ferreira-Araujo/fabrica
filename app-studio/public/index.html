@@ -188,6 +188,14 @@
       color: #39314d; font-size: 12px; font-weight: 600;
     }
     .stack-item svg { width: 15px; height: 15px; flex: none; fill: currentColor; }
+    .project-resources { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 12px; }
+    .project-resources a, .resource-unavailable {
+      display: inline-flex; align-items: center; min-height: 36px; padding: 5px 9px;
+      border: 1px solid #dedad7; border-radius: 8px; font-size: 13px;
+    }
+    .project-resources a { color: var(--accent, #5834d2); }
+    .project-resources a:hover { text-decoration: underline; }
+    .resource-unavailable { color: #575760; }
     .artifacts { display: flex; gap: 12px; }
     :focus-visible { outline: 2px solid #6d29be; outline-offset: 3px; }
   </style>
@@ -276,6 +284,18 @@
       if (stack.childElementCount) container.append(stack);
     }
 
+    function addResources(container, project) {
+      if (!project.resources) return;
+      const resources = make("nav", null, "project-resources");
+      resources.setAttribute("aria-label", "Recursos de " + project.name);
+      for (const [key, label] of [["github", "GitHub"], ["supabase", "Supabase"], ["readme", "README"]]) {
+        const url = project.resources[key];
+        if (url) resources.append(link(label + " ↗", url));
+        else if (key === "github") resources.append(make("span", "GitHub pendente", "resource-unavailable"));
+      }
+      container.append(resources);
+    }
+
     async function get(url) {
       const response = await fetch(url, { cache: "no-store" });
       if (!response.ok) throw Error();
@@ -311,6 +331,7 @@
         open.append(icon, copy, arrow);
         card.append(open);
         addStack(card, project);
+        addResources(card, project);
         return card;
       }));
     }
@@ -397,6 +418,7 @@
         body.append(visit);
       }
       addStack(body, project);
+      addResources(body, project);
       body.append(makeScreenshotGallery(project));
       details.append(hero, body);
       details.hidden = false;
@@ -427,6 +449,7 @@
         byId("preview").hidden = false;
       }
       addStack(byId("package").parentElement, project);
+      addResources(byId("package").parentElement, project);
       byId("details").hidden = false;
       if (project.screenshots?.length) {
         const gallery = makeScreenshotGallery(project);
