@@ -6,6 +6,7 @@ const localPath = (relative) => fileURLToPath(new URL(relative, import.meta.url)
 export const projects = [
   {
     id: "papuz",
+    stack: ["reactnative", "expo", "typescript", "supabase"],
     screenshots: [{
       url: "https://raw.githubusercontent.com/Jeferson-Ferreira-Araujo/fabrica/main/screenshots/papuz.png",
       description: "Confirmação de idade do Papuz",
@@ -23,6 +24,7 @@ export const projects = [
   },
   {
     id: "desafios",
+    stack: ["reactnative", "expo", "typescript", "supabase"],
     screenshots: [{
       url: "https://raw.githubusercontent.com/Jeferson-Ferreira-Araujo/fabrica/main/screenshots/desafios.png",
       description: "Tela de entrada do Desafios",
@@ -40,6 +42,7 @@ export const projects = [
   },
   {
     id: "candles12",
+    stack: ["react", "tailwindcss"],
     name: "12 Candles",
     description: "Monitor de padrões de candles e histórico de operações na Polarium",
     kind: "web",
