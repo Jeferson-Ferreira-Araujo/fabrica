@@ -10,12 +10,12 @@
     }
     body {
       margin: 0;
-      background: #f6f5fc;
-      color: #201c3b;
-      font: 15px system-ui;
+      background: #faf7f3;
+      color: #15182b;
+      font: 16px system-ui, sans-serif;
     }
     main {
-      max-width: 600px;
+      max-width: 850px;
       padding: 25px 19px;
       margin: auto;
     }
@@ -31,26 +31,33 @@
     .line {
       justify-content: space-between;
     }
-    .header-actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 8px 12px; }
-    .header-actions button {
-      width: auto; margin: 0; padding: 7px 10px; border-radius: 9px; font-size: 13px;
-    }
     header {
-      font-size: 21px;
-      letter-spacing: -0.8px;
+      position: relative; padding: 0 0 18px;
+      border-bottom: 1px solid #dedad7;
     }
-    a {
-      text-decoration: none;
-      color: #5834d2;
-      font-size: 14px;
-      font-weight: 650;
-      letter-spacing: 0;
+    .wordmark { display: flex; align-items: center; gap: 13px; color: inherit; font-size: clamp(21px, 5vw, 32px); font-weight: 800; letter-spacing: -.04em; }
+    .brand-mark { position: relative; width: 38px; height: 38px; flex: none; }
+    .brand-mark::before, .brand-mark::after { content: ""; position: absolute; width: 28px; height: 28px; border-radius: 6px; }
+    .brand-mark::before { background: #20234e; }
+    .brand-mark::after { right: 0; bottom: 0; background: #9387f5; }
+    .header-menu summary {
+      display: grid; place-items: center; width: 46px; height: 46px;
+      cursor: pointer; border-radius: 10px; list-style: none;
     }
-    h1 {
-      font-size: 30px;
-      letter-spacing: -1px;
-      margin: 36px 0 17px;
+    .header-menu summary::-webkit-details-marker { display: none; }
+    .header-menu summary:hover, .header-menu[open] summary { background: #eee9e7; }
+    .header-actions {
+      position: absolute; z-index: 3; right: 0; top: calc(100% - 10px);
+      min-width: 180px; padding: 6px; background: #fff;
+      border: 1px solid #dedad7; border-radius: 12px; box-shadow: 0 8px 24px #15182b18;
     }
+    .header-actions a, .header-actions button {
+      justify-content: flex-start; margin: 0; padding: 10px 12px; width: 100%; min-height: 44px;
+      background: transparent; color: inherit; border-radius: 7px; font-size: 14px;
+    }
+    .header-actions a:hover, .header-actions button:hover { background: #f3efec; }
+    h1 { font-size: clamp(36px, 8.6vw, 64px); line-height: 1.05; letter-spacing: -.06em; margin: 36px 0 7px; }
+    #introduction { font-size: clamp(15px, 3.5vw, 25px); margin: 0 0 27px; color: #575760; }
     article,
     section {
       border-radius: 23px;
@@ -58,30 +65,7 @@
       box-shadow: 0 5px 25px #27174b09;
       overflow: hidden;
     }
-    .hero {
-      position: relative;
-      overflow: hidden;
-      background: #2b205e;
-      color: white;
-      padding: 25px 21px;
-    }
-    .hero:before,
-    .hero:after {
-      content: "";
-      position: absolute;
-      right: -65px;
-      top: -43px;
-      border: 19px solid #977cff;
-      width: 155px;
-      height: 192px;
-      border-radius: 50%;
-      transform: rotate(38deg);
-    }
-    .hero:after {
-      right: -27px;
-      top: -55px;
-      border-color: #b7fada;
-    }
+    .hero { background: #f4effd; color: inherit; padding: 24px 21px; }
     h2 {
       font-size: 26px;
       letter-spacing: -1px;
@@ -152,8 +136,43 @@
       height: 32px;
     }
     [hidden] { display: none !important; }
-    .catalog { display: grid; gap: 16px; }
-    .catalog article .pad { display: flex; flex-wrap: wrap; gap: 10px; justify-content: space-between; }
+    .catalog { display: grid; gap: clamp(14px, 3vw, 23px); }
+    .project-card {
+      --accent: #6356a8; --edge: #9182da; --tint: #eeebfb;
+      --tile-end: #d8cffb;
+      background: #fff; border: 1px solid #dedad7; border-top: 4px solid var(--edge);
+      border-radius: clamp(15px, 3vw, 22px); box-shadow: none;
+      padding: clamp(12px, 3.5vw, 26px);
+    }
+    .project-card[data-project="papuz"] { --accent: #6d29be; --edge: #9854ef; --tint: #f0e6fb; --tile-end: #dfc6f8; }
+    .project-card[data-project="desafios"] { --accent: #08765a; --edge: #1ab890; --tint: #e1f8ef; --tile-end: #a4eacb; }
+    .project-card[data-project="candles12"] { --accent: #b83d07; --edge: #f57523; --tint: #fff0e3; --tile-end: #ffcc9b; }
+    .project-link {
+      display: grid; grid-template-columns: auto minmax(0, 1fr) auto;
+      align-items: center; gap: clamp(10px, 3.6vw, 29px); color: inherit;
+    }
+    .project-link:hover .project-name { color: var(--accent); }
+    .project-icon {
+      position: relative; display: grid; place-items: center; overflow: hidden;
+      width: clamp(62px, 18vw, 126px); aspect-ratio: 1;
+      border-radius: 22%; color: var(--accent);
+      background: linear-gradient(145deg, var(--tint), var(--tile-end));
+    }
+    .project-icon svg { width: 100%; height: 100%; }
+    .project-name {
+      margin: 0 0 4px; font-size: clamp(22px, 5.3vw, 40px);
+      line-height: 1.05; letter-spacing: -.045em; overflow-wrap: anywhere;
+    }
+    .project-description, .project-platform { display: block; font-weight: 450; font-size: clamp(13px, 3.2vw, 22px); color: #474750; }
+    .project-platform { display: flex; align-items: center; gap: 7px; margin-top: 8px; }
+    .project-platform svg { flex: none; width: 1em; height: 1em; fill: currentColor; }
+    .project-arrow { color: var(--accent); align-self: start; width: clamp(17px, 4vw, 28px); height: auto; margin-top: 3px; }
+    .project-card .stack {
+      border-top: 1px solid #dedad7; margin-top: clamp(12px, 3vw, 21px);
+      padding-top: clamp(10px, 2.4vw, 17px);
+    }
+    .project-card .stack-item { background: var(--tint); color: #18192a; border-radius: 99px; font-size: clamp(11px, 2.35vw, 17px); padding: 5px 9px; }
+    .project-card .stack-item svg { color: var(--accent) !important; width: 1em; height: 1em; }
     #history { margin-top: 21px; }
     .screenshots { display: grid; gap: 14px; margin: 21px 0 0; }
     .screenshots h3 { margin: 0; }
@@ -163,7 +182,6 @@
     .screenshots p { margin: 0; }
     #history h3 { margin: 0; border-bottom: 1px solid #efedf6; }
     .stack { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 14px; }
-    .catalog .stack { flex-basis: 100%; margin-top: 2px; }
     .stack-item {
       display: inline-flex; align-items: center; gap: 6px;
       border-radius: 8px; padding: 5px 8px; background: #f2eff8;
@@ -171,22 +189,27 @@
     }
     .stack-item svg { width: 15px; height: 15px; flex: none; fill: currentColor; }
     .artifacts { display: flex; gap: 12px; }
-    @media (min-width: 720px) {
-      main { max-width: 900px; }
-      .catalog { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-    }
+    :focus-visible { outline: 2px solid #6d29be; outline-offset: 3px; }
   </style>
   <main>
     <header>
-      <b>App Studio</b>
-      <nav class="header-actions" aria-label="Opções do painel">
-        <a id="back" href="/studio" hidden>Todos os projetos</a>
-        <a id="account" href="/conta.html">Minha conta ↗</a>
-        <button type="button" id="update" class="alt">Atualizar</button>
-        <button type="button" id="exit" class="alt">Sair</button>
-      </nav>
+      <a href="/studio" class="wordmark"><span class="brand-mark" aria-hidden="true"></span>App Studio</a>
+      <details class="header-menu" id="header-menu">
+        <summary aria-label="Abrir menu">
+          <svg width="26" height="24" viewBox="0 0 26 24" fill="none" aria-hidden="true">
+            <path d="M3 5h20M3 12h20M3 19h20" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/>
+          </svg>
+        </summary>
+        <nav class="header-actions" aria-label="Opções do painel">
+          <a id="back" href="/studio" hidden>Todos os projetos</a>
+          <a id="account" href="/conta.html">Minha conta ↗</a>
+          <button type="button" id="update">Atualizar</button>
+          <button type="button" id="exit">Sair</button>
+        </nav>
+      </details>
     </header>
     <h1 id="title">Meus projetos</h1>
+    <p id="introduction">Projetos desenvolvidos por Jeferson Araújo.</p>
     <div id="projects" class="catalog"></div>
     <section id="web-details" hidden></section>
     <section id="details" hidden>
@@ -258,17 +281,36 @@
       if (!response.ok) throw Error();
       return response.json();
     }
+    const projectIcons = {
+      papuz: '<path fill="#a876e4" d="M15 64c0-12 10-20 22-20s23 8 23 20-11 20-23 20h-5l-10 7v-11c-4-4-7-9-7-16Z"/><path fill="#6a26bf" d="M28 44c0-14 11-24 25-24h13c14 0 25 10 25 24 0 11-6 18-13 22v9l-12-7H53c-14 0-25-11-25-24Z"/><g fill="#fff"><circle cx="46" cy="44" r="3.7"/><circle cx="59" cy="44" r="3.7"/><circle cx="72" cy="44" r="3.7"/></g>',
+      desafios: '<path fill="#38b98b" d="M-3 95 27 59l17 18 11 23H0Z"/><path fill="#08765a" d="M13 100 58 45l45 53v2Z"/><path fill="#fff" d="m42 67 16-19 17 20-12-4-6 6-5-5Z"/><path d="M58 45V20" stroke="#08765a" stroke-width="3.5" stroke-linecap="round"/><path fill="#12a877" d="M59 20c9-4 15 4 24 3-3 8-10 11-24 7Z"/>',
+      candles12: '<g stroke="#b83d07" stroke-width="3.6" stroke-linecap="round"><path d="M27 45v43M50 30v46M73 12v43"/></g><rect x="18" y="54" width="18" height="25" rx="3" fill="#bb3408"/><rect x="41" y="40" width="18" height="24" rx="3" fill="#ef600e"/><rect x="64" y="23" width="18" height="24" rx="3" fill="#f57523"/>',
+    };
+    const androidIcon = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 6 5.5 3.5l1-.6L8 5.4a9 9 0 0 1 8 0l1.5-2.5 1 .6L17 6a7 7 0 0 1 3 5H4a7 7 0 0 1 3-5Zm1.5 3a.9.9 0 1 0 0-1.8.9.9 0 0 0 0 1.8Zm7 0a.9.9 0 1 0 0-1.8.9.9 0 0 0 0 1.8ZM4 12h16v6a2 2 0 0 1-2 2h-2v3h-2v-3h-4v3H8v-3H6a2 2 0 0 1-2-2Zm-3 1a1 1 0 0 1 2 0v5a1 1 0 0 1-2 0Zm20 0a1 1 0 0 1 2 0v5a1 1 0 0 1-2 0Z"/></svg>';
     function showCatalog(projects) {
       if (!projects.length) byId("status").textContent = "Nenhum projeto cadastrado.";
       byId("projects").replaceChildren(...projects.map(project => {
-        const card = make("article");
-        const hero = make("div", null, "hero");
-        hero.append(make("h2", project.name), make("span", project.description));
-        const body = make("div", null, "pad");
-        body.append(make("b", [projectLabels[project.kind], project.latest?.name].filter(Boolean).join(" · ")));
-        body.append(link("Ver projeto →", "/studio?projeto=" + encodeURIComponent(project.id)));
-        addStack(body, project);
-        card.append(hero, body);
+        const card = make("article", null, "project-card");
+        card.dataset.project = project.id;
+        const open = link("", "/studio?projeto=" + encodeURIComponent(project.id));
+        open.className = "project-link";
+        const icon = make("span", null, "project-icon");
+        icon.setAttribute("aria-hidden", "true");
+        const artwork = Object.hasOwn(projectIcons, project.id) && projectIcons[project.id];
+        if (artwork) icon.innerHTML = '<svg viewBox="0 0 100 100">' + artwork + '</svg>';
+        else icon.textContent = project.name.slice(0, 2).toUpperCase();
+        const copy = make("div");
+        const platform = make("span", null, "project-platform");
+        if (project.kind === "mobile") platform.innerHTML = androidIcon;
+        const version = project.latest?.name;
+        platform.append([projectLabels[project.kind], version && "v" + version.replace(/^v/i, "")].filter(Boolean).join(" · "));
+        copy.append(make("h2", project.name, "project-name"),
+          make("span", project.description, "project-description"), platform);
+        const arrow = make("span");
+        arrow.innerHTML = '<svg class="project-arrow" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 19 19 5m-12 0h12v12" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+        open.append(icon, copy, arrow);
+        card.append(open);
+        addStack(card, project);
         return card;
       }));
     }
@@ -373,6 +415,7 @@
         byId("status").textContent = "Projeto não encontrado.";
         return;
       }
+      byId("introduction").hidden = true;
       byId("title").textContent = "Projeto";
       if (project.kind === "web") return showWebProject(project);
       endpoint = "/studio/projects/" + encodeURIComponent(project.id);
@@ -395,6 +438,16 @@
       byId("history").hidden = false;
       await refresh();
     }
+    const headerMenu = byId("header-menu");
+    document.addEventListener("click", event => {
+      if (headerMenu.open && !headerMenu.contains(event.target)) headerMenu.open = false;
+    });
+    document.addEventListener("keydown", event => {
+      if (event.key === "Escape" && headerMenu.open) {
+        headerMenu.open = false;
+        headerMenu.querySelector("summary").focus();
+      }
+    });
     byId("update").onclick = () => location.reload();
     byId("exit").onclick = async () => {
       const exit = byId("exit");
