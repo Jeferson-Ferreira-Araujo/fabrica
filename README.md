@@ -1,13 +1,29 @@
-# Distribuição do App Studio
+# Fábrica · App Studio
 
-O Codex empacota a versão em um arquivo `studio.tar.gz`. O GitHub Actions valida a prévia e a promove para uma Release estável. A cada cinco minutos o VPS consulta a Release estável via HTTPS, valida o checksum, instala as dependências e troca a versão ativa. O serviço mantém a versão anterior em caso de falha de inicialização.
+Catálogo web de projetos do Jeferson Araujo. Este repositório é a fonte do painel. Cada projeto mantém seu próprio código, build e publicação. O VPS instala as Releases estáveis do catálogo.
 
-## GitHub
+## Rodar no Codex ou localmente
 
-1. Versionar os arquivos desta pasta na branch padrão.
-2. No ambiente de desenvolvimento, gerar o pacote com o script `deploy/studio-pull/package.sh` do workspace App Studio. Criar uma pré-release com tag `candidate-AAAAMMDDHHMMSS` e anexar o arquivo como `studio.tar.gz`.
-3. Na aba Actions, executar **Publicar versão do Studio**, informando a tag candidata e uma tag estável única no formato `studio-AAAAMMDDHHMMSS`. Em um repositório público, confirme a distribuição pública no formulário do workflow.
-4. Para confirmar, conferir se a Release estável contém `studio.tar.gz` e `studio.tar.gz.sha256`.
+Com Node.js 22 e npm, execute:
+
+```sh
+npm ci --prefix app-api-template
+STUDIO_BUILD_ENABLED=0 STUDIO_BIND=127.0.0.1 npm start
+```
+
+Abra `http://127.0.0.1:3000/studio`. Papuz e Desafios aparecem no catálogo desde o primeiro checkout. Para abrir as prévias mobile e baixar seus APKs, use um ambiente que tenha os artefatos correspondentes. Os scripts Android também dependem dos checkouts dos aplicativos, do SDK e da configuração de assinatura do ambiente.
+
+## Adicionar um projeto
+
+Cadastre em `app-studio/projects.mjs` com um `id` único, nome, descrição e `kind` (`mobile`, `web` ou `game`). Para apontar para uma publicação independente, preencha `previewUrl` com a URL HTTPS do projeto. Para Android gerenciado no Studio, configure os caminhos próprios de versões, prévia e script de build.
+
+Web e jogos usam o deploy do próprio repositório e são acessados pelo link do catálogo. Cada build Android tem trava por projeto e diretório de saída próprio. Mantenha caches graváveis e credenciais separados ao configurar novos builds. Publicar o painel reaproveita os artefatos já disponíveis, sem compilar os aplicativos.
+
+## Publicar o catálogo
+
+Na aba **Actions**, execute **Publicar versão do Studio** a partir de `main`. Informe uma tag estável única no formato `studio-AAAAMMDDHHMMSS` e confirme a distribuição se o repositório for público. Deixe `candidate` vazio para reaproveitar os artefatos da versão estável mais recente. Para trocar os artefatos, use uma tag de pré-release ou branch candidata `candidate-AAAAMMDDHHMMSS` com o novo pacote.
+
+O workflow aplica o código do GitHub, valida o catálogo e publica a Release com checksum. O VPS consulta a Release a cada cinco minutos e preserva a versão anterior se a nova falhar na inicialização.
 
 ## VPS secundário
 

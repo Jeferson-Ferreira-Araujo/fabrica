@@ -1,0 +1,7 @@
+{
+  "name": "fabrica",
+  "private": true,
+  "scripts": {
+    "start": "node app-studio/preview.mjs"
+  }
+}

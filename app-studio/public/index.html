@@ -1,0 +1,299 @@
+<!doctype html>
+<html lang="pt-BR">
+  <meta charset="utf-8" /><meta
+    name="viewport"
+    content="width=device-width,initial-scale=1"
+  /><title>App Studio • Projetos</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: 0;
+      background: #f6f5fc;
+      color: #201c3b;
+      font: 15px system-ui;
+    }
+    main {
+      max-width: 600px;
+      padding: 25px 19px;
+      margin: auto;
+    }
+    header,
+    .line,
+    a,
+    button {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    header,
+    .line {
+      justify-content: space-between;
+    }
+    header {
+      font-size: 21px;
+      letter-spacing: -0.8px;
+    }
+    a {
+      text-decoration: none;
+      color: #5834d2;
+      font-size: 14px;
+      font-weight: 650;
+      letter-spacing: 0;
+    }
+    h1 {
+      font-size: 30px;
+      letter-spacing: -1px;
+      margin: 36px 0 17px;
+    }
+    article,
+    section {
+      border-radius: 23px;
+      background: white;
+      box-shadow: 0 5px 25px #27174b09;
+      overflow: hidden;
+    }
+    .hero {
+      position: relative;
+      overflow: hidden;
+      background: #2b205e;
+      color: white;
+      padding: 25px 21px;
+    }
+    .hero:before,
+    .hero:after {
+      content: "";
+      position: absolute;
+      right: -65px;
+      top: -43px;
+      border: 19px solid #977cff;
+      width: 155px;
+      height: 192px;
+      border-radius: 50%;
+      transform: rotate(38deg);
+    }
+    .hero:after {
+      right: -27px;
+      top: -55px;
+      border-color: #b7fada;
+    }
+    h2 {
+      font-size: 26px;
+      letter-spacing: -1px;
+      margin: 12px 0 3px;
+    }
+    .pad {
+      padding: 19px;
+    }
+    .action,
+    button {
+      font: 650 15px system-ui;
+      justify-content: center;
+      width: 100%;
+      padding: 14px;
+      border: 0;
+      background: #6241dc;
+      color: white;
+      border-radius: 14px;
+      cursor: pointer;
+      margin-top: 11px;
+    }
+    .alt {
+      background: #efebff;
+      color: #5130bc;
+    }
+    button:disabled {
+      opacity: 0.6;
+    }
+    h3 {
+      margin: 27px 0 12px;
+    }
+    .version {
+      padding: 17px;
+      border-bottom: 1px solid #efedf6;
+    }
+    small,
+    p {
+      display: block;
+      color: #706c83;
+      font-size: 13px;
+      line-height: 1.55;
+    }
+    p {
+      margin: 11px 0 0;
+    }
+    strong {
+      display: block;
+    }
+    #msg {
+      color: #5031ad;
+    }
+    .wave {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      height: 32px;
+    }
+    .wave i {
+      height: 13px;
+      width: 5px;
+      border-radius: 4px;
+      background: #bbfada;
+    }
+    .wave i:nth-child(even) {
+      height: 24px;
+    }
+    .wave i:nth-child(3) {
+      height: 32px;
+    }
+    [hidden] { display: none !important; }
+    .catalog { display: grid; gap: 16px; }
+    .catalog article .pad { display: flex; flex-wrap: wrap; gap: 10px; justify-content: space-between; }
+    #history { margin-top: 21px; }
+    #history h3 { margin: 0; border-bottom: 1px solid #efedf6; }
+    .artifacts { display: flex; gap: 12px; }
+    @media (min-width: 720px) {
+      main { max-width: 900px; }
+      .catalog { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+  </style>
+  <main>
+    <header><b>App Studio</b><a id="back" href="/studio" hidden>Todos os projetos</a><a id="account" href="/conta.html">Minha conta ↗</a></header>
+    <h1 id="title">Meus projetos</h1>
+    <div id="projects" class="catalog"></div>
+    <section id="details" hidden>
+      <div class="hero"><h2 id="project-name"></h2><span id="description"></span></div>
+      <div class="pad">
+        <div class="line"><b id="current">Android</b><a id="preview" hidden>Abrir prévia ↗</a></div>
+        <small id="package"></small>
+        <a class="action" id="download" hidden>Baixar APK</a>
+        <button id="build" class="alt" disabled>Gerar APK de teste</button>
+        <p id="message" role="status"></p>
+      </div>
+    </section>
+    <section id="history" hidden>
+      <h3 class="pad">Histórico de versões</h3>
+      <div id="versions"></div>
+    </section>
+    <p id="status" role="status"></p>
+  </main>
+  <script>
+    const byId = (id) => document.getElementById(id);
+    const requested = new URLSearchParams(location.search).get("projeto");
+    let endpoint, code, timer;
+    let buildsEnabled = true;
+    function make(tag, content, className) {
+      const element = document.createElement(tag);
+      if (content) element.textContent = content;
+      if (className) element.className = className;
+      return element;
+    }
+    function link(label, href) {
+      const element = make("a", label);
+      element.href = href;
+      return element;
+    }
+    async function get(url) {
+      const response = await fetch(url);
+      if (!response.ok) throw Error();
+      return response.json();
+    }
+    function showCatalog(projects) {
+      if (!projects.length) byId("status").textContent = "Nenhum projeto cadastrado.";
+      byId("projects").replaceChildren(...projects.map(project => {
+        const card = make("article");
+        const hero = make("div", null, "hero");
+        hero.append(make("h2", project.name), make("span", project.description));
+        const body = make("div", null, "pad");
+        body.append(make("b", [projectLabels[project.kind], project.latest?.name].filter(Boolean).join(" · ")));
+        body.append(link("Ver projeto →", "/studio?projeto=" + encodeURIComponent(project.id)));
+        card.append(hero, body);
+        return card;
+      }));
+    }
+    const projectLabels = { mobile: "Android", web: "Web", game: "Jogo" };
+    async function refresh() {
+      clearTimeout(timer);
+      const { versions, building } = await get(endpoint + "/versions");
+      const latest = versions[0];
+      code = latest?.code ?? null;
+      byId("current").textContent = latest ? "Android · " + latest.name : "Android";
+      const download = byId("download");
+      download.hidden = !latest?.apk;
+      if (latest?.apk) {
+        download.href = endpoint + "/download/" + code + "/apk";
+        download.textContent = "Baixar APK " + latest.name;
+      }
+      const build = byId("build");
+      build.disabled = !buildsEnabled || building !== null;
+      build.hidden = !buildsEnabled;
+      build.textContent = building !== null ? "Gerando APK…" : "Gerar APK de teste";
+      byId("versions").replaceChildren(...versions.map(version => {
+        const row = make("div", null, "line version");
+        const meta = make("div");
+        meta.append(make("strong", version.name), make("small", new Date(version.created).toLocaleString("pt-BR")));
+        const artifacts = make("div", null, "artifacts");
+        for (const extension of ["apk", "aab"]) {
+          if (version[extension]) artifacts.append(link(extension.toUpperCase(), endpoint + "/download/" + version.code + "/" + extension));
+        }
+        if (!artifacts.childElementCount)
+          artifacts.textContent = building === version.code ? "Gerando…" : "Pendente";
+        row.append(meta, artifacts);
+        return row;
+      }));
+      if (!versions.length) byId("versions").append(make("p", "Nenhuma versão gerada.", "pad"));
+      if (building !== null) timer = setTimeout(() => refresh().catch(showError), 2500);
+    }
+    function showError() {
+      byId("status").textContent = "Não foi possível carregar o Studio. Atualize a página.";
+    }
+    byId("build").onclick = async () => {
+      byId("build").disabled = true;
+      const message = byId("message");
+      message.textContent = "Compilando o APK de teste…";
+      try {
+        const response = await fetch(endpoint + "/build", {
+          method: "POST",
+          headers: { "Content-Type": "application/json", "X-Studio": "1" },
+          body: JSON.stringify({ code }),
+        });
+        message.textContent = response.ok ? "APK pronto para instalar."
+          : response.status === 409 ? "O histórico mudou ou já existe um build em andamento."
+          : "O build falhou. Confira a configuração Android e tente novamente.";
+      } catch {
+        message.textContent = "A conexão foi interrompida. Confira o histórico.";
+      }
+      await refresh().catch(showError);
+    };
+    async function start() {
+      const catalog = await get("/studio/projects");
+      const { projects } = catalog;
+      buildsEnabled = catalog.buildsEnabled !== false;
+      byId("account").hidden = !buildsEnabled;
+      if (!requested) return showCatalog(projects);
+      byId("back").hidden = false;
+      byId("account").hidden = true;
+      const project = projects.find(({ id }) => id === requested);
+      if (!project) {
+        byId("status").textContent = "Projeto não encontrado.";
+        return;
+      }
+      endpoint = "/studio/projects/" + encodeURIComponent(project.id);
+      byId("title").textContent = "Projeto";
+      byId("project-name").textContent = project.name;
+      byId("description").textContent = project.description;
+      byId("package").textContent = project.packageId || projectLabels[project.kind];
+      if (project.preview) {
+        byId("preview").href = project.preview;
+        byId("preview").hidden = false;
+      }
+      byId("details").hidden = false;
+      if (project.kind !== "mobile") return;
+      buildsEnabled = project.canBuild;
+      byId("history").hidden = false;
+      await refresh();
+    }
+    start().catch(showError);
+  </script>
+</html>

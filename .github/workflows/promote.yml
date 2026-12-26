@@ -3,8 +3,8 @@ on:
   workflow_dispatch:
     inputs:
       candidate:
-        description: Tag ou branch temporária da prévia (candidate-AAAAmmddHHMMSS)
-        required: true
+        description: Tag ou branch candidata, ou deixe vazio para atualizar apenas o catálogo
+        required: false
       version:
         description: Tag estável (studio-AAAAmmddHHMMSS)
         required: true
@@ -35,9 +35,12 @@ jobs:
           INITIALIZED_REPOSITORY: ${{ github.repository }}
         run: |
           set -euo pipefail
-          [[ "$CANDIDATE" =~ ^candidate-[0-9]{14}$ && "$VERSION" =~ ^studio-[0-9]{14}$ ]]
+          [[ "$VERSION" =~ ^studio-[0-9]{14}$ ]]
+          [[ -z "$CANDIDATE" || "$CANDIDATE" =~ ^candidate-[0-9]{14}$ ]]
           [[ "$(gh api "repos/$INITIALIZED_REPOSITORY" --jq .private)" == true || "$ALLOW_PUBLIC" == true ]]
-          if gh release view "$CANDIDATE" >/dev/null 2>&1; then
+          if [[ -z "$CANDIDATE" ]]; then
+            gh release download --pattern studio.tar.gz --dir "$RUNNER_TEMP"
+          elif gh release view "$CANDIDATE" >/dev/null 2>&1; then
             gh release download "$CANDIDATE" --pattern studio.tar.gz --dir "$RUNNER_TEMP"
           else
             git fetch --depth=1 origin "refs/heads/$CANDIDATE"
@@ -48,6 +51,11 @@ jobs:
           fi
           mkdir "$RUNNER_TEMP/studio-validation"
           tar -xzf "$RUNNER_TEMP/studio.tar.gz" -C "$RUNNER_TEMP/studio-validation"
+          for file in app-studio/{preview,projects,releases}.mjs app-studio/public/index.html app-api-template/package{,-lock}.json; do
+            install -Dm644 "$file" "$RUNNER_TEMP/studio-validation/$file"
+          done
+          # Archive before npm ci so dependencies stay out of the release.
+          tar -czf "$RUNNER_TEMP/studio.tar.gz" -C "$RUNNER_TEMP/studio-validation" .
           (
             cd "$RUNNER_TEMP/studio-validation"
             npm ci --omit=dev --prefix app-api-template
