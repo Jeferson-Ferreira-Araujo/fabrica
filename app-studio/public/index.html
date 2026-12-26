@@ -273,16 +273,7 @@
       }
       await refresh().catch(showError);
     };
-    function showWebProject(project) {
-      const details = byId("web-details");
-      const hero = make("div", null, "hero");
-      hero.append(make("h2", project.name), make("span", project.description));
-      const body = make("div", null, "pad");
-      if (project.preview) {
-        const visit = link("Abrir site ↗", project.preview);
-        visit.className = "action";
-        body.append(visit);
-      }
+    function makeScreenshotGallery(project) {
       const gallery = make("div", null, "screenshots");
       gallery.append(make("h3", "Capturas de tela"));
       for (const screenshot of project.screenshots ?? []) {
@@ -297,7 +288,20 @@
       if (!project.screenshots?.length) {
         gallery.append(make("p", "Nenhuma captura de tela adicionada."));
       }
-      body.append(gallery);
+      return gallery;
+    }
+
+    function showWebProject(project) {
+      const details = byId("web-details");
+      const hero = make("div", null, "hero");
+      hero.append(make("h2", project.name), make("span", project.description));
+      const body = make("div", null, "pad");
+      if (project.preview) {
+        const visit = link("Abrir site ↗", project.preview);
+        visit.className = "action";
+        body.append(visit);
+      }
+      body.append(makeScreenshotGallery(project));
       details.append(hero, body);
       details.hidden = false;
     }
@@ -326,6 +330,11 @@
         byId("preview").hidden = false;
       }
       byId("details").hidden = false;
+      if (project.screenshots?.length) {
+        const gallery = makeScreenshotGallery(project);
+        gallery.classList.add("pad");
+        byId("details").append(gallery);
+      }
       if (project.kind !== "mobile") return;
       buildsEnabled = project.canBuild;
       byId("history").hidden = false;

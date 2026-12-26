@@ -6,6 +6,10 @@ const localPath = (relative) => fileURLToPath(new URL(relative, import.meta.url)
 export const projects = [
   {
     id: "papuz",
+    screenshots: [{
+      url: "https://raw.githubusercontent.com/Jeferson-Ferreira-Araujo/fabrica/main/screenshots/papuz.png",
+      description: "Confirmação de idade do Papuz",
+    }],
     name: "Papuz",
     description: "Chat anônimo por categorias",
     kind: "mobile",
@@ -19,6 +23,10 @@ export const projects = [
   },
   {
     id: "desafios",
+    screenshots: [{
+      url: "https://raw.githubusercontent.com/Jeferson-Ferreira-Araujo/fabrica/main/screenshots/desafios.png",
+      description: "Tela de entrada do Desafios",
+    }],
     name: "Desafios",
     description: "Desafios pessoais e coletivos com progresso compartilhado",
     kind: "mobile",
@@ -36,7 +44,9 @@ export const projects = [
     description: "Monitor de padrões de candles e histórico de operações na Polarium",
     kind: "web",
     previewUrl: "https://ob.jefersonaraujo.com.br",
-    // Add entries with an HTTPS image URL and a description of the screen.
-    screenshots: [],
+    screenshots: [{
+      url: "https://raw.githubusercontent.com/Jeferson-Ferreira-Araujo/fabrica/main/screenshots/12-candles.png",
+      description: "Tela de acesso do 12 Candles",
+    }],
   },
 ];
